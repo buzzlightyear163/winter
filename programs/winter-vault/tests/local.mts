@@ -84,9 +84,9 @@ async function main() {
 
   // A stranger pre-funds the vault address: open still works.
   await sendAndConfirmTransaction(conn, new Transaction().add(SystemProgram.transfer({ fromPubkey: relayer.publicKey, toPubkey: vault, lamports: 1_000_000 })), [relayer]);
-  let r = await send(creator, [openIx(creator.publicKey, vault, bump, mint.toBytes() as any, k0.publicKey())]);
+  let r = await send(creator, [openIx(creator.publicKey, vault, bump, mint, k0.publicKey())]);
   ok(r.ok, `open (pre-funded address) cu=${r.cu} ${r.err ?? ""}`);
-  r = await send(creator, [openIx(creator.publicKey, vault, bump, mint.toBytes() as any, k0.publicKey())]);
+  r = await send(creator, [openIx(creator.publicKey, vault, bump, mint, k0.publicKey())]);
   ok(!r.ok, "open twice is refused");
 
   // Wrong creator can't open someone else's vault address.
@@ -94,7 +94,7 @@ async function main() {
   await fund(other.publicKey, 1);
   const mint2 = Keypair.generate().publicKey;
   const [v2, b2] = vaultAddress(mint2, creator.publicKey);
-  r = await send(other, [openIx(other.publicKey, v2, b2, mint2.toBytes() as any, k0.publicKey())]);
+  r = await send(other, [openIx(other.publicKey, v2, b2, mint2, k0.publicKey())]);
   ok(!r.ok, "a different wallet can't open the creator's vault");
 
   // Deposit like a fee sweep.
