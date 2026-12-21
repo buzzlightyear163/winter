@@ -1,0 +1,10 @@
+node_modules
+dist
+.vercel
+.env*
+.api-build
+qa/
+*.log
+qa/
+.scratch/
+programs/*/target/

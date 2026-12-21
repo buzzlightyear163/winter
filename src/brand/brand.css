@@ -1,0 +1,383 @@
+/* WINTER: the research-report layer on top of the template. Colors only from the theme variables. */
+
+/* ── labels and chips ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--accent2);
+  background: rgb(var(--accent-rgb) / 0.09);
+  border: 1px solid rgb(var(--accent-rgb) / 0.18);
+  white-space: nowrap;
+}
+.chip.ghost {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line2);
+}
+.fig {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.qsafe {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ok);
+  background: rgb(var(--ok-rgb) / 0.08);
+  border: 1px solid rgb(var(--ok-rgb) / 0.25);
+}
+.qsafe i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgb(var(--ok-rgb) / 0.15);
+}
+.qsafe.off {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line2);
+}
+.qsafe.off i {
+  background: var(--dim);
+  box-shadow: none;
+}
+
+/* ── the hero eyebrow as a quiet status pill ── */
+[data-mode="light"] .hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--soft);
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
+}
+[data-mode="light"] .hero-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgb(var(--ok-rgb) / 0.15);
+}
+
+/* ── the frost crystal ── */
+.crystal {
+  display: block;
+  overflow: visible;
+}
+.crystal .cr-halo {
+  fill: none;
+  stroke: rgb(var(--accent-rgb) / 0.11);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.crystal .cr-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.crystal .cr-core {
+  fill: rgb(var(--accent-rgb) / 0.1);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.crystal .cr-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.crystal .cr-plate {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.crystal.grow > * {
+  transform-origin: 0 0;
+  animation: cr-grow 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.crystal.grow .cr-halo {
+  animation-delay: 0.15s;
+}
+@keyframes cr-grow {
+  from {
+    transform: scale(0.18) rotate(-30deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ── FIG. 01: the specimen plate in the hero ── */
+.specimen {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin-left: auto;
+}
+.sp-plate {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.05),
+    0 24px 60px -28px rgb(var(--brand-rgb) / 0.35);
+  overflow: hidden;
+}
+.sp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 0 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.sp-top i {
+  font-style: normal;
+}
+.sp-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 330px;
+  margin: 8px 16px 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(closest-side, rgb(var(--accent-rgb) / 0.08), transparent 75%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--panel2);
+  border: 1px solid var(--line);
+}
+.sp-stage::before,
+.sp-stage::after {
+  content: "";
+  position: absolute;
+  background: rgb(var(--accent-rgb) / 0.22);
+}
+.sp-stage::before {
+  left: 50%;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+}
+.sp-stage::after {
+  top: 50%;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+}
+.sp-axis {
+  position: absolute;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+}
+.sp-axis-x {
+  right: 18px;
+  top: calc(50% + 6px);
+}
+.sp-axis-y {
+  left: calc(50% + 8px);
+  top: 16px;
+}
+.sp-crystal {
+  position: relative;
+  z-index: 1;
+}
+.sp-id {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sp-coin {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15px;
+}
+.sp-coin b {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.sp-hash {
+  font-size: 11.5px;
+}
+.sp-rows {
+  margin: 0;
+  padding: 4px 18px 10px;
+}
+.sp-rows > div {
+  display: grid;
+  grid-template-columns: 78px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.sp-rows > div:first-child {
+  border-top: 0;
+}
+.sp-rows dt {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sp-rows dd {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sp-rows .sp-v {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  justify-content: flex-end;
+}
+.sp-rows .sp-v.ok {
+  color: var(--ok);
+}
+.sp-cap {
+  margin: 14px 4px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 46em;
+}
+.sp-cap b {
+  color: var(--text);
+  font-weight: 600;
+}
+.sp-dots {
+  position: absolute;
+  top: 354px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.sp-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line3);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sp-dots button.on {
+  background: var(--accent);
+  width: 16px;
+  border-radius: 4px;
+}
+.hero-r:has(.specimen) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .specimen {
+    max-width: none;
+    margin: 0;
+  }
+  .sp-stage {
+    height: 280px;
+  }
+  .sp-dots {
+    top: 304px;
+  }
+  .sp-rows > div {
+    grid-template-columns: 64px 1fr auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crystal.grow > * {
+    animation: none;
+  }
+}
+.specimen.vis-fit {
+  position: relative;
+  inset: auto;
+}
+.hero-facts dd {
+  white-space: nowrap;
+  font-size: clamp(20px, 1.9vw, 26px);
+}
+.hero-r:has(.specimen) {
+  height: auto;
+}
+@media (max-width: 640px) {
+  .hero-facts dt {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .hero-facts > div {
+    padding-right: 12px;
+  }
+  .hero-facts > div + div {
+    padding-left: 12px;
+  }
+  .hero-facts dd {
+    font-size: 19px;
+  }
+  .sp-rows .chip.ghost {
+    display: none;
+  }
+  .sp-rows > div {
+    grid-template-columns: 58px 1fr auto;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .sp-stage {
+    height: 260px;
+  }
+  .sp-crystal {
+    width: 230px;
+    height: 230px;
+  }
+  .sp-dots {
+    top: 284px;
+  }
+}
