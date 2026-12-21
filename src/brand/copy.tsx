@@ -113,7 +113,7 @@ export const COPY: Copy = {
         and the vault.
       </>
     ),
-    curveNote: "Your wallet signs one message first. It derives your ML-DSA-44 key and your vault keys in this tab. Nothing is stored or sent.",
+    curveNote: "LaunchLab's standard curve, the same for every coin on WINTER. WINTER adds the receipt and the vault, not a new curve.",
     done: "Live, signed and vaulted.",
     tickerPlaceholder: "WINTER",
   },
@@ -314,7 +314,7 @@ export const COPY: Copy = {
   og: {
     lead: (
       <>
-        Receipts signed with ML-DSA-44. Fees in Winternitz vaults.
+        ML-DSA-44 receipts. Winternitz vaults.
         <br />
         <b>The coin and the money, ready for Q-day.</b>
       </>

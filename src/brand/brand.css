@@ -901,3 +901,66 @@
   word-break: break-all;
   overflow-wrap: anywhere;
 }
+
+/* ── og card ── */
+.og-h em,
+.h-page em {
+  font-family: var(--em-family, inherit);
+  font-size: calc(1em * var(--em-scale, 1));
+  letter-spacing: var(--em-tracking, inherit);
+  font-weight: var(--em-weight, inherit);
+  padding-right: var(--em-pad, 0);
+}
+.og::before {
+  background: radial-gradient(520px 420px at 78% 50%, rgb(var(--brand-rgb) / 0.12), transparent 70%), var(--decor);
+}
+[data-stage="og"] .og-r {
+  top: 56px;
+  right: 56px;
+  width: 440px;
+  height: 518px;
+}
+.og-spec {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  border-radius: 24px;
+  box-shadow: 0 30px 70px -36px rgb(var(--brand-rgb) / 0.45);
+  overflow: hidden;
+}
+.og-spec .sp-top {
+  font-size: 13px;
+  padding: 16px 18px 0 20px;
+}
+.og-stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 12px 18px 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(closest-side, rgb(var(--accent-rgb) / 0.08), transparent 75%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--panel2);
+}
+.og-spec-f {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 20px 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+[data-stage="og"] .og-f {
+  font-size: 17px;
+}
+[data-stage="og"] .og-f {
+  font-size: 15px;
+}
+[data-stage="og"] .og-f span {
+  padding: 11px 16px;
+}

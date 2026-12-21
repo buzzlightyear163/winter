@@ -157,7 +157,7 @@ export default function Verify() {
             ))}
           </ol>
           <div className="vf-fig">
-            <span className="fig">FIG. · Regrown crystal</span>
+            <span className="fig">FIG. 01 · Regrown crystal</span>
             <div className="cpq-stage">{hash ? <Crystal seed={hash} size={220} grow title="Regrown crystal" /> : <span className="dim">Run a check to regrow the crystal.</span>}</div>
             {allOk && bundle && (
               <p className="vf-ok">

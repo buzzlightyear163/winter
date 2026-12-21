@@ -13,6 +13,7 @@ import { markSvg } from "../lib/mark";
 import { ACTIVE_LAYOUT } from "../lib/preview";
 import CurveVisual from "../visuals/CurveVisual";
 import { HeroVisual } from "../visuals/HeroVisual";
+import { OgVisual } from "../brand/Og";
 
 export default function BrandStage({ kind }: { kind: string }) {
   useEffect(() => {
@@ -63,7 +64,9 @@ export default function BrandStage({ kind }: { kind: string }) {
         </h1>
         {COPY.og?.lead && <p className="og-p">{COPY.og.lead}</p>}
       </div>
-      <div className="og-r">{ACTIVE_LAYOUT.visual === "curve" ? <CurveVisual still coins={[]} /> : <HeroVisual kind={ACTIVE_LAYOUT.visual} />}</div>
+      <div className="og-r">
+        {OgVisual ? <OgVisual /> : ACTIVE_LAYOUT.visual === "curve" ? <CurveVisual still coins={[]} /> : <HeroVisual kind={ACTIVE_LAYOUT.visual} />}
+      </div>
       <div className="og-f">
         {chips.slice(0, 2).map((c, i) => (
           <span key={i}>{c}</span>
