@@ -3,6 +3,7 @@ import { FEATURES } from "../shared/brand";
 import { HttpError, handle, launchApi, ownPlatformId, rpcBatch } from "./_lib/solana";
 import { cached, listJson } from "./_lib/store";
 import { type CoinRow, loadCoins } from "./_lib/coins";
+import { attachPq } from "./_lib/pq";
 
 // Every coin launched here: this project's platform and curve. With FEATURES.oneTicker, one coin per ticker.
 // The project's own coin trades on Raydium LaunchLab and is not listed here.
@@ -36,6 +37,7 @@ export async function ourCoins(): Promise<{ coins: CoinRow[]; hidden: CoinRow[] 
       }
     }
     coins.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+    await attachPq(coins).catch(() => {});
     return { coins, hidden };
   });
 }

@@ -3,6 +3,7 @@ import { HttpError, handle, tokenCa, pk } from "./_lib/solana";
 import { FEATURES } from "../shared/brand";
 import { putJson, readJson } from "./_lib/store";
 import { loadCoins } from "./_lib/coins";
+import { attachPq } from "./_lib/pq";
 import { getScan, type Scan } from "./_lib/scan";
 import { loadHolders } from "./_lib/holders";
 
@@ -18,6 +19,7 @@ export default handle(async (req, res) => {
   const mint = pk(req.query.mint, "mint").toBase58();
   const [coin] = await loadCoins([mint], { withScans: true });
   if (!coin) throw new HttpError(404, "This coin is not on LaunchLab.");
+  await attachPq([coin]).catch(() => {});
   const isOurs = coin.isOurs || (!!tokenCa() && mint === tokenCa());
   let scan: Scan | null = null;
   let holders: Holders | null = null;

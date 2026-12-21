@@ -155,6 +155,8 @@ export default function Setup() {
           {msg && <p className={msg.tone === "ok" ? "setup-ok" : "err"}>{msg.text}</p>}
         </Panel>
 
+        <VaultProgramPanel />
+
         {status?.platformExists && right && (
           <Panel title="Avgifter">
             <p className="hint">
@@ -167,5 +169,74 @@ export default function Setup() {
         )}
       </div>
     </main>
+  );
+}
+
+type ProgramStatus = { program: string | null; deployed: boolean; locked: boolean; authority: string | null };
+
+// WINTER's vault program: is it live, who can upgrade it, and the button that locks it for good.
+function VaultProgramPanel() {
+  const { publicKey } = useWallet();
+  const sendTx = useSendTx();
+  const [st, setSt] = useState<ProgramStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [sure, setSure] = useState(false);
+  const load = useCallback(() => getJSON<ProgramStatus>("/api/pq?op=program").then(setSt).catch(() => {}), []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const isAuth = !!publicKey && st?.authority === publicKey.toBase58();
+  async function lock() {
+    if (!publicKey) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await postJSON<{ tx: string }>("/api/pq", { op: "lock", owner: publicKey.toBase58() });
+      await sendTx(r.tx);
+      setMsg("Låst. Valvprogrammet kan aldrig ändras igen.");
+      load();
+    } catch (e: any) {
+      setMsg(String(e?.message || e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Panel title="Valvprogrammet (Winternitz)">
+      {!st ? (
+        <p className="hint">Läser programmet…</p>
+      ) : (
+        <ul className="checks">
+          <Check ok={st.deployed}>
+            Programmet är live på mainnet{st.program && <span className="mono dim"> · {short(st.program, 5)}</span>}
+          </Check>
+          <Check ok={st.locked}>
+            {st.locked ? "Låst för alltid, ingen kan ändra det" : <>Går att uppgradera{st.authority && <span className="mono dim"> · nyckel {short(st.authority, 4)}</span>}</>}
+          </Check>
+        </ul>
+      )}
+      {st?.deployed && !st.locked && (
+        <>
+          <p className="hint">
+            Lås programmet när första riktiga coinen har gått igenom hela flödet (launch, sweep och uttag). Då kan ingen byta ut koden, inte ens med din nyckel. Det går
+            inte att ångra.
+          </p>
+          {isAuth ? (
+            <>
+              <label className="setup-sure">
+                <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /> Jag förstår att det inte går att ångra
+              </label>
+              <button className="btn-ghost" disabled={busy || !sure} onClick={lock}>
+                {busy ? "Godkänn i Phantom…" : "Lås valvprogrammet för alltid"}
+              </button>
+            </>
+          ) : (
+            <p className="hint small">Koppla plånboken som äger programmet för att låsa det.</p>
+          )}
+        </>
+      )}
+      {msg && <p className="hint">{msg}</p>}
+    </Panel>
   );
 }

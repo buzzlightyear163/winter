@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ConnectionProvider as CP, WalletProvider as WP, useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import { getJSON, postJSON, type SiteConfig } from "./api";
+import { PqProvider } from "./pq";
 
 const FALLBACK_SOL = 0;
 // wallet-adapter ships React 19 types; cast to keep this React 18 project type-clean.
@@ -56,7 +57,7 @@ function Inner({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={value}>
-      {children}
+      <PqProvider>{children}</PqProvider>
       {walletOpen && <WalletModal onClose={() => setWalletOpen(false)} />}
       {msg && (
         <div className="toast" role="status">

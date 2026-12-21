@@ -20,6 +20,7 @@ const CoinPage = lazy(() => import("./pages/Coin"));
 const Rewards = lazy(() => import("./pages/Rewards"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Setup = lazy(() => import("./pages/Setup"));
+const Verify = lazy(() => import("./pages/Verify"));
 const BrandStage = lazy(() => import("./pages/BrandStage"));
 
 const TITLES: Record<string, string> = {
@@ -29,6 +30,7 @@ const TITLES: Record<string, string> = {
   "/rewards": `${FEATURES.airdrops ? "Rewards" : "Treasury"} · ${BRAND.name}`,
   "/docs": `Docs · ${BRAND.name}`,
   "/setup": `Setup · ${BRAND.name}`,
+  "/verify": `Verify a coin · ${BRAND.name}`,
 };
 
 function ScrollTop() {
@@ -71,6 +73,7 @@ applyFonts(ACTIVE_FONTS).then(() => {
                   <Route path="/docs" element={<Docs />} />
                   <Route path="/how-it-works" element={<Docs />} />
                   <Route path="/setup" element={<Setup />} />
+                  <Route path="/verify" element={<Verify />} />
                   <Route path="*" element={<Home />} />
                 </Routes>
               </Suspense>

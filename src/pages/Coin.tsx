@@ -10,6 +10,7 @@ import { WATCH } from "../../shared/curve";
 import { BRAND, FEATURES, PROOF_LAUNCH, STREAK_TIERS } from "../../shared/brand";
 import { COPY } from "../brand/copy";
 import { ACTIVE_THEME } from "../lib/preview";
+import { CoinPq } from "../brand/CoinPq";
 
 const FLAG_LABEL: Record<string, string> = {
   "same-funder": "Same funder",
@@ -87,6 +88,11 @@ export default function CoinPage() {
               {c.status === "curve" ? <Pill>On the curve</Pill> : <Pill tone="ok">Graduated</Pill>}
               {isToken ? <Pill>${BRAND.ticker} token</Pill> : c.isOurs ? <Pill>{COPY.coin.ours}</Pill> : <Pill tone="down">Not a {BRAND.name} launch</Pill>}
               {isProof && <Pill tone="ok">Proof launch</Pill>}
+              {c.pq?.qsafe && (
+                <span className="qsafe">
+                  <i /> Q-safe
+                </span>
+              )}
             </div>
             <div className="coin-meta">
               <button className="ca-btn mono" onClick={() => copy(c.mint)} title="Copy contract address">
@@ -136,6 +142,7 @@ export default function CoinPage() {
         )}
         {isToken && <div className="notice hl">{COPY.coin.tokenNote}</div>}
         {!ours && <div className="notice">{COPY.coin.notOurs}</div>}
+        {ours && <CoinPq coin={c} />}
 
         <div className="coin-stats">
           <div>

@@ -32,6 +32,7 @@ export type SiteConfig = {
   treasury: string | null;
   protocolFee: number;
   solUsd: number;
+  vaultProgram: string | null;
 };
 
 export type ScanSummary = {

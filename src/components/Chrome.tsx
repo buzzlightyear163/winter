@@ -57,6 +57,9 @@ export function Header() {
       <NavLink to="/live" className={({ isActive }) => `nav-a${isActive ? " on" : ""}`}>
         Explore
       </NavLink>
+      <NavLink to="/verify" className={({ isActive }) => `nav-a${isActive ? " on" : ""}`}>
+        Verify
+      </NavLink>
       <NavLink to="/rewards" className={({ isActive }) => `nav-a${isActive ? " on" : ""}`}>
         {FEATURES.airdrops ? "Rewards" : "Treasury"}
       </NavLink>

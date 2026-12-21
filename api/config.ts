@@ -2,6 +2,7 @@ import { PublicKey } from "@solana/web3.js";
 import { tokenCa, activePlatform, connection, handle, ownPlatformId, ruleIdFor, solUsd, treasuryWallet } from "./_lib/solana";
 import { BRAND } from "../shared/brand";
 import { ENFORCE, LL } from "../shared/curve";
+import { vaultProgram } from "./_lib/pq";
 
 // Only show the CA once the mint exists on chain, so the site never points buyers at an address that isn't live.
 async function liveCa(): Promise<string | null> {
@@ -42,6 +43,7 @@ export default handle(async (_req, res) => {
     treasury: treasuryWallet(),
     protocolFee: LL.protocolFee,
     solUsd: sol.usd,
+    vaultProgram: vaultProgram()?.toBase58() ?? null,
   };
   cache = { at: Date.now(), v };
   return v;

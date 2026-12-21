@@ -61,6 +61,6 @@ export const PQ = {
   receiptStandard: "FIPS 204",
   vaultScheme: "Winternitz",
   vaultHash: "Keccak-256",
-  vaultProgram: "", // WINTER's vault program, set after deploy
+  vaultProgram: "BUt27xvVDhD36SeBE54z1AgJAgPET22Sni7rm3r3vuN", // WINTER's vault program (programs/winter-vault), solana-winternitz 0.3.0
   solanaPqDate: "2027-02-01", // Solana's target for ML-DSA-44 signatures on mainnet (Solana Foundation, 17 Dec 2026)
 };

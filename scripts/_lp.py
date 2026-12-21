@@ -208,6 +208,7 @@ def config(b, sol_usd=SOL_USD):
         "treasury": addr("treasury"),
         "protocolFee": 0.0025,
         "solUsd": sol_usd,
+        "vaultProgram": "BUt27xvVDhD36SeBE54z1AgJAgPET22Sni7rm3r3vuN",
     }
 
 
@@ -287,6 +288,30 @@ def setup_status(b):
     }
 
 
+def pq_sample(b, q):
+    cs = coins(b)
+    m = re.search(r"mint=([^&]+)", q)
+    c = next((x for x in cs if m and x["mint"] == m.group(1)), cs[1])
+    op = re.search(r"op=([a-z]+)", q)
+    op = op.group(1) if op else ""
+    if op == "receipt":
+        return {
+            "receipt": {"v": 1, "kind": "winter-launch", "mint": c["mint"], "name": c["name"], "symbol": c["symbol"], "supply": "1000000000000000", "decimals": 6,
+                        "creator": c["creator"], "feeRecipient": c["pq"]["vault"], "platform": addr("platform"), "vaultProgram": "BUt27xvVDhD36SeBE54z1AgJAgPET22Sni7rm3r3vuN",
+                        "signedAt": "2026-12-21T10:42:07.000Z"},
+            "publicKey": "", "signature": "", "hash": c["pq"]["receipt"], "fingerprint": hashlib.sha256(c["creator"].encode()).hexdigest(),
+            "memoSig": addr(c["symbol"] + "memo") + addr(c["symbol"] + "memo2")[:44], "verified": True, "problems": [], "checkedAt": int(time.time() * 1000),
+        }
+    if op == "vault":
+        return {"creator": c["creator"], "vault": {"program": "BUt27xvVDhD36SeBE54z1AgJAgPET22Sni7rm3r3vuN", "vault": c["pq"]["vault"], "exists": True, "keyIndex": c["pq"]["keyIndex"],
+                "lamports": 0, "rentLamports": 1663440, "availableSol": c["pq"]["vaultSol"], "key": "00" * 41}, "creatorFeesSol": 0.214, "intent": None}
+    if op == "program":
+        return {"program": "BUt27xvVDhD36SeBE54z1AgJAgPET22Sni7rm3r3vuN", "deployed": True, "locked": False, "authority": addr("admin")}
+    if op == "creator":
+        return {"fingerprint": None}
+    return {"error": "no sample"}
+
+
 def sample_mint(b):
     return coins(b)[1]["mint"]
 
@@ -307,6 +332,8 @@ def api_router(b, sol_usd=SOL_USD):
             data = rewards(b)
         elif path == "setup":
             data = setup_status(b)
+        elif path == "pq":
+            data = pq_sample(b, q)
         else:
             data = {"error": "no sample data"}
         route.fulfill(status=200, content_type="application/json", body=json.dumps(data))

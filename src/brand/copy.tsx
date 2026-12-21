@@ -4,6 +4,10 @@
 import { Link } from "react-router-dom";
 import type { Copy } from "../lib/copy-types";
 import { CreatorFee, GradSol, OpenSol, TotalFee } from "../components/Live";
+import { PQ } from "../../shared/brand";
+
+const prog = PQ.vaultProgram;
+const solscan = (a: string) => `https://solscan.io/account/${a}`;
 
 export const COPY: Copy = {
   hero: {
@@ -43,7 +47,7 @@ export const COPY: Copy = {
     rows: [
       {
         bad: "A coin's identity is one Ed25519 signature.",
-        good: "Every launch receipt is also signed with ML-DSA-44, the scheme Solana's core developers target for mainnet in February 2027.",
+        good: "Every launch receipt is also signed with ML-DSA-44, the scheme Solana's developers target for mainnet in February 2027.",
         tag: "Signed post-quantum",
       },
       {
@@ -164,10 +168,125 @@ export const COPY: Copy = {
         </p>
       ),
     },
+    extra: [
+      {
+        id: "keys",
+        title: "Your keys, derived in the tab",
+        body: (
+          <>
+            <p>
+              When you launch, your wallet signs one fixed message, "WINTER key derivation v1" with your address. It is not a transaction. Ed25519 signatures are
+              deterministic, so the same wallet always gives the same 64 bytes. This tab hashes them with HKDF-SHA256 into two kinds of keys: one {PQ.receiptScheme} key
+              for receipts, and one Winternitz key per vault step.
+            </p>
+            <p>
+              The signature never leaves the tab and nothing is stored. A quantum computer that recovers your wallet's signing scalar from its public key still can't
+              recompute these bytes: the signature's nonce comes from the hidden half of your wallet seed (RFC 8032), and the signature itself is never published.
+            </p>
+            <p>
+              On your first launch the tab asks for the same signature twice and compares them, so a wallet that signs differently each time can't lock you out of a
+              vault. Later launches compare against the key fingerprint of your earlier receipts.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "receipt",
+        title: "The signed launch receipt",
+        body: (
+          <>
+            <p>
+              Every launch has a receipt: the CA, name, ticker, supply, creator, fee recipient (the coin's vault), WINTER's platform, the vault program and the time, as
+              JSON in a fixed key order. It is signed with {PQ.receiptScheme} ({PQ.receiptStandard}) under the context <code>winter/receipt/v1</code>, using{" "}
+              <code>@noble/post-quantum</code>. The public key is 1,312 bytes and the signature 2,420.
+            </p>
+            <p>
+              SHA-256 of the receipt, the public key and the signature is written on Solana as the memo <code>winter1:&lt;hash&gt;</code>, in the same approval as the
+              launch. The full receipt is kept in WINTER's register for lookup. The memo is what makes it tamper-evident: change one byte and the hash no longer matches
+              what Solana recorded.
+            </p>
+            <p>
+              {PQ.receiptScheme} is the scheme Solana's core developers plan to bring to mainnet signatures first, targeted for February 2027. WINTER is independent of
+              that work. It only uses the same NIST standard today.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "crystal",
+        title: "The frost crystal",
+        body: (
+          <p>
+            The receipt's hash grows the coin's crystal. Bytes set the size of the center plate, the arm width, how many side branches each arm has, where they sit,
+            how long they are and their angles, the twigs and the tips. The arm is drawn once and repeated six times, mirrored. The same receipt always grows the same
+            crystal, on every page and every device. Verify regrows it from the hash in your browser.
+          </p>
+        ),
+      },
+      {
+        id: "vault",
+        title: "The Winternitz vault",
+        body: (
+          <>
+            <p>
+              Every coin gets a vault: an account of WINTER's own vault program at the address derived from <code>["winter-vault", mint, creator]</code>. It holds the
+              coin's swept creator fees under a one-time hash-based key: DKKW25 target-sum Winternitz over Keccak-256, from <code>solana-winternitz</code> 0.3.0. That is
+              the fixed version. Version 0.1 had no checksum, so one signature could be reworked into another. WINTER never uses it.
+            </p>
+            <p>
+              A withdrawal signs the program, the vault, the key number, the recipient, the amount and the next key. The program verifies the 849-byte signature on chain
+              (about 35,600 compute units), pays the recipient and moves the vault to the next key in the same instruction. A key never signs twice, and the address never
+              changes, so fees can't land in an old vault. Salts are derived from the key and the message, so a retry of the same withdrawal gives the same signature.
+            </p>
+            <p>
+              The program is open source in WINTER's repository. It follows the design of the open-source Winternitz vault example and is built on the fixed crate.
+              {prog && (
+                <>
+                  {" "}
+                  Program id:{" "}
+                  <a className="mono" href={solscan(prog)} target="_blank" rel="noreferrer">
+                    {prog}
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "fees",
+        title: "Creator fees and sweeping",
+        body: (
+          <>
+            <p>
+              Every trade pays <CreatorFee /> to the coin's creator. LaunchLab collects it in the creator's fee account. On the coin page the creator presses Sweep: one
+              transaction claims the fees from LaunchLab and deposits them in the coin's vault. From then on, only the vault's one-time key can move them.
+            </p>
+            <p>
+              LaunchLab keeps one fee account per creator, so a sweep moves the fees of all that creator's LaunchLab coins into the vault they sweep from. Fees that are
+              not swept yet are protected by the creator's wallet key, like on any LaunchLab coin. Anyone can send SOL to a vault.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "limits",
+        title: "What is and isn't quantum-safe",
+        body: (
+          <ul>
+            <li>Quantum-safe: the receipt's signature, its commitment on Solana and SOL inside a vault.</li>
+            <li>Not yet: the coin's token accounts and the curve, which Solana still secures with Ed25519 until its own post-quantum upgrade.</li>
+            <li>Not yet: fees waiting in LaunchLab before a sweep, and every wallet that pays a transaction fee.</li>
+            <li>solana-winternitz 0.3 and WINTER's vault program have not had an external audit.</li>
+          </ul>
+        ),
+      },
+    ],
     faq: [
       {
-        q: "Is anything here backed by Solana or Raydium?",
-        a: "No. WINTER is an independent launchpad. It uses Raydium LaunchLab for the curve, the open-source solana-winternitz crate for the vault and NIST's ML-DSA standard for receipts.",
+        q: "Who is behind WINTER?",
+        a: "WINTER is an independent launchpad. It is not affiliated with or endorsed by the Solana Foundation, Anza, Squads, Blueshift or Raydium. It uses Raydium LaunchLab for the curve, the open-source solana-winternitz crate for the vault and NIST's ML-DSA standard for receipts.",
       },
       {
         q: "Do I need a new wallet or seed phrase?",

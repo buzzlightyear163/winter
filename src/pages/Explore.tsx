@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, Eyebrow, Mc, Panel, Pill, Progress } from "../components/Bits";
+import { Crystal } from "../components/Crystal";
 import { usePoll } from "../lib/hooks";
 import { ago, pct } from "../lib/format";
 import type { Board, Coin } from "../lib/api";
@@ -36,6 +37,7 @@ export function CoinCard({ c }: { c: Coin }) {
           </span>
         </div>
         {c.status !== "curve" && <Pill tone="ok">Graduated</Pill>}
+        {c.pq && <Crystal seed={c.pq.receipt} size={38} className="ccard-cr" title="Frost crystal" />}
       </div>
       <div className="ccard-mc">
         <span className="mono">
@@ -46,7 +48,14 @@ export function CoinCard({ c }: { c: Coin }) {
       <Progress value={c.status === "curve" ? c.fill : 1} tone={c.status === "curve" ? "brand" : "ok"} />
       <div className="ccard-f">
         {c.mint === PROOF_LAUNCH && <Pill tone="ok">Proof launch</Pill>}
-        <Pill>{COPY.coin.ours}</Pill>
+        {c.pq?.qsafe ? (
+          <span className="qsafe">
+            <i /> Q-safe
+          </span>
+        ) : (
+          <Pill>{COPY.coin.ours}</Pill>
+        )}
+        {c.pq?.vault && <span className="mono dim ccard-v">vault {c.pq.vaultSol.toFixed(3)} SOL</span>}
         {FEATURES.scan && <ScanPill coin={c} />}
         {FEATURES.scan && FEATURES.creatorBoard && c.scan?.creatorFlag && <Pill tone="down">Creator left out</Pill>}
       </div>

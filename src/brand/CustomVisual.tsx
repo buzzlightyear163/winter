@@ -61,16 +61,16 @@ export default function CustomVisual({ className = "" }: { className?: string })
           <div>
             <dt className="mono">Receipt</dt>
             <dd>
-              <span className="chip mono">ML-DSA-44</span>
-              <span className="chip mono ghost">FIPS 204</span>
+              <span className="pqchip mono">ML-DSA-44</span>
+              <span className="pqchip mono ghost">FIPS 204</span>
             </dd>
             <dd className="sp-v ok mono">✓ verified</dd>
           </div>
           <div>
             <dt className="mono">Vault</dt>
             <dd>
-              <span className="chip mono">Winternitz</span>
-              <span className="chip mono ghost">Keccak-256</span>
+              <span className="pqchip mono">Winternitz</span>
+              <span className="pqchip mono ghost">Keccak-256</span>
             </dd>
             <dd className="sp-v mono">{pq ? sol(pq.vaultSol, 3) : "–"}</dd>
           </div>

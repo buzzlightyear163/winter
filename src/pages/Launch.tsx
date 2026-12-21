@@ -4,20 +4,24 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { Eyebrow, Panel, Pill } from "../components/Bits";
 import { pctText } from "../components/Live";
 import { getJSON, postJSON } from "../lib/api";
-import { useSendTx, useSite } from "../lib/site";
+import { useSite } from "../lib/site";
+import { pqLib, usePqKeys, useSendTxs } from "../lib/pq";
+import { Crystal } from "../components/Crystal";
 import { CUSTOM, ENFORCE, FEE_RATE, LL, MAX_DEV_BUY_SOL, OUR_CURVE, STANDARD_CURVE, SUPPLY_TOKENS, bundleCompare, tokensFor } from "../../shared/curve";
-import { BRAND, ECON, FEATURES } from "../../shared/brand";
+import { BRAND, ECON, FEATURES, PQ } from "../../shared/brand";
 import { COPY } from "../brand/copy";
 import { pct, sol, tokens, usd } from "../lib/format";
 
-type Stage = "idle" | "upload" | "build" | "sign" | "send" | "confirm" | "register" | "done";
+type Stage = "idle" | "upload" | "keys" | "build" | "receipt" | "sign" | "send" | "confirm" | "register" | "done";
 const STAGES: { id: Stage; label: string }[] = [
   { id: "upload", label: "Upload image and details" },
-  { id: "build", label: `Build the launch on the ${BRAND.name} curve` },
+  { id: "keys", label: "Derive your post-quantum keys in this tab" },
+  { id: "build", label: "Build the launch on Raydium LaunchLab" },
+  { id: "receipt", label: `Sign the receipt with ${PQ.receiptScheme}` },
   { id: "sign", label: "Approve in your wallet" },
   { id: "send", label: "Send to Solana" },
   { id: "confirm", label: "Confirm on chain" },
-  { id: "register", label: `Add to ${BRAND.name}` },
+  { id: "register", label: "Store the receipt and grow the crystal" },
 ];
 const MAX_DEV = MAX_DEV_BUY_SOL;
 const MAX_SHARE = pctText(FEATURES.maxDevBuyShare);
@@ -32,6 +36,7 @@ export function launchPills(): string[] {
   if (FEATURES.airdrops) out.push("Holder airdrops");
   if (ECON.creatorFee > 0) out.push(`${pctText(ECON.creatorFee)} to the creator`);
   if (ECON.lp.burn >= 1) out.push("LP burned");
+  out.push(`Receipt signed with ${PQ.receiptScheme}`, "Fees to a Winternitz vault", "Frost crystal");
   return out;
 }
 
@@ -67,7 +72,9 @@ function readImage(file: File): Promise<string> {
 export default function Launch() {
   const { publicKey } = useWallet();
   const { openWallet, solUsd, toast } = useSite();
-  const sendTx = useSendTx();
+  const sendTxs = useSendTxs();
+  const { derive } = usePqKeys();
+  const { config } = useSite();
 
   const [name, setName] = useState("");
   const [symbol, setSymbol] = useState("");
@@ -81,7 +88,7 @@ export default function Launch() {
   const [ticker, setTicker] = useState<TickerState>({ state: "idle" });
   const [stage, setStage] = useState<Stage>("idle");
   const [err, setErr] = useState<string | null>(null);
-  const [launched, setLaunched] = useState<{ mint: string } | null>(null);
+  const [launched, setLaunched] = useState<{ mint: string; hash: string; vault: string } | null>(null);
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -120,20 +127,60 @@ export default function Launch() {
     if (!ready || busy) return;
     setErr(null);
     try {
+      const programId = config?.vaultProgram || PQ.vaultProgram;
+      if (!programId) throw new Error(`${BRAND.name}'s vault program is not live yet. Try again shortly.`);
       setStage("upload");
       const up = await postJSON<{ uri: string }>("/api/upload", { name: name.trim(), symbol: sym, description, website, twitter, telegram, image });
+      setStage("keys");
+      const keys = await derive();
+      const lib = await pqLib();
+      const { PublicKey } = await import("@solana/web3.js");
+      const { vaultPda } = await import("../../shared/vaultIx");
       setStage("build");
-      const built = await postJSON<{ tx: string; mint: string }>("/api/build-launch", {
+      const built = await postJSON<{ tx: string; mint: string; platformId: string }>("/api/build-launch", {
         owner: publicKey.toBase58(),
         name: name.trim(),
         symbol: sym,
         uri: up.uri,
         devBuySol: devSol,
       });
-      await sendTx(built.tx, (s) => setStage(s));
+      // The receipt: what this launch is, signed with ML-DSA-44 before anything goes on chain.
+      setStage("receipt");
+      const program = new PublicKey(programId);
+      const mint = new PublicKey(built.mint);
+      const [vault] = vaultPda(program, mint, publicKey);
+      const firstKey = new lib.WotsKey(lib.vaultSeed(keys.walletSig, mint.toBytes(), 0)).publicKey();
+      const receipt: import("../../shared/pq").Receipt = {
+        v: 1,
+        kind: "winter-launch",
+        mint: built.mint,
+        name: name.trim(),
+        symbol: sym,
+        supply: OUR_CURVE.raw.supply,
+        decimals: 6,
+        creator: publicKey.toBase58(),
+        feeRecipient: vault.toBase58(),
+        platform: built.platformId,
+        vaultProgram: program.toBase58(),
+        signedAt: new Date().toISOString(),
+      };
+      const signature = lib.signReceipt(receipt, keys.mldsa.secretKey);
+      const hash = lib.receiptHash(receipt, keys.mldsa.publicKey, signature);
+      const open = await postJSON<{ tx: string }>("/api/pq", {
+        op: "open",
+        owner: publicKey.toBase58(),
+        mint: built.mint,
+        firstKey: lib.toHex(firstKey),
+        memo: lib.memoFor(hash),
+      });
+      // One approval: the coin with its pool and dev buy, then the vault with key #0 and the receipt memo.
+      await sendTxs([built.tx, open.tx], (st) => setStage(st));
       setStage("register");
       await postJSON("/api/register", { mint: built.mint }).catch(() => toast(`Launched. ${BRAND.name} will list it in a moment.`));
-      setLaunched({ mint: built.mint });
+      await postJSON("/api/pq", { op: "receipt", receipt, publicKey: lib.toHex(keys.mldsa.publicKey), signature: lib.toHex(signature) }).catch((e) =>
+        toast(`Launched. The receipt will be checked again on the coin page (${String(e?.message || e).slice(0, 80)}).`),
+      );
+      setLaunched({ mint: built.mint, hash: lib.toHex(hash), vault: vault.toBase58() });
       setStage("done");
     } catch (e: any) {
       setErr(String(e?.message || e).replace(/^Error: /, ""));
@@ -336,6 +383,41 @@ export default function Launch() {
                     : "LaunchLab's standard curve, the same for every coin here.")}
               </p>
             </Panel>
+            <Panel
+              title={
+                <>
+                  <span className="mono step">04</span> Post-quantum
+                </>
+              }
+              aside="automatic"
+            >
+              <p className="hint">Nothing to fill in. Your wallet signs one message, and this tab derives your keys from it. They are never stored or sent.</p>
+              <div className="pq-launch">
+                <div className="pq-row">
+                  <span className="fig">Receipt</span>
+                  <div>
+                    <code className="mono">
+                      {"{"} mint, name: "{name.trim() || "…"}", symbol: "{sym || "…"}", supply, creator, feeRecipient: vault, platform, signedAt {"}"}
+                    </code>
+                    <span className="dim small">
+                      Signed with <span className="pqchip mono">{PQ.receiptScheme}</span> <span className="pqchip mono ghost">{PQ.receiptStandard}</span>. Its SHA-256 goes on
+                      Solana as a memo and grows the coin's crystal.
+                    </span>
+                  </div>
+                </div>
+                <div className="pq-row">
+                  <span className="fig">Vault</span>
+                  <div>
+                    <span>
+                      A Winternitz vault opens for your coin with one-time key #0. Creator fees sweep into it from the coin page, and every withdrawal moves to a fresh key.
+                    </span>
+                    <span className="dim small">
+                      <span className="pqchip mono">{PQ.vaultScheme}</span> <span className="pqchip mono ghost">{PQ.vaultHash}</span> solana-winternitz 0.3, WINTER's own program
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Panel>
           </div>
 
           <aside className="launch-r">
@@ -367,13 +449,25 @@ export default function Launch() {
                   </dd>
                 </div>
                 <div>
+                  <dt>Receipt</dt>
+                  <dd>
+                    <span className="mono">{PQ.receiptScheme}</span> <span className="dim">{PQ.receiptStandard} · committed on Solana</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Creator fees</dt>
+                  <dd>
+                    <span className="mono">{pctText(ECON.creatorFee)}</span> <span className="dim">swept into your coin's Winternitz vault</span>
+                  </dd>
+                </div>
+                <div>
                   <dt>Dev buy</dt>
                   <dd className="mono">{devSol > 0 ? sol(devSol, devSol < 1 ? 2 : 1) : "None"}</dd>
                 </div>
                 <div>
                   <dt>Network</dt>
                   <dd>
-                    <span className="mono">≈ 0.03 SOL</span> <span className="dim">accounts and fees</span>
+                    <span className="mono">≈ 0.035 SOL</span> <span className="dim">accounts, the vault and fees</span>
                   </dd>
                 </div>
               </dl>
@@ -388,7 +482,9 @@ export default function Launch() {
 
               {stage === "done" && launched ? (
                 <div className="done">
+                  <Crystal seed={launched.hash} size={150} grow className="done-crystal" title="Your coin's frost crystal" />
                   <b>{COPY.launch.done}</b>
+                  <span className="mono dim small">receipt {launched.hash.slice(0, 10)}…{launched.hash.slice(-6)}</span>
                   <Link className="btn-primary wide" to={`/c/${launched.mint}`}>
                     Open your coin <span aria-hidden="true">→</span>
                   </Link>
@@ -420,7 +516,10 @@ export default function Launch() {
                 </ol>
               )}
               {err && <p className="err">{err}</p>}
-              <p className="hint small">Your wallet signs once. The coin, its pool and the dev buy are created in that one transaction.</p>
+              <p className="hint small">
+                Your wallet signs one message, which derives your keys in this tab, and approves once. Two transactions go out: the coin with its pool and dev buy, then
+                its vault and the receipt's commitment.
+              </p>
             </Panel>
           </aside>
         </div>

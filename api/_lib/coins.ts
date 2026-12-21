@@ -38,6 +38,7 @@ export type CoinRow = {
   twitter?: string;
   telegram?: string;
   description?: string;
+  pq?: import("./pq").CoinPq | null; // WINTER: signed receipt and Winternitz vault
 };
 
 function n(b: { toString(): string }) {
