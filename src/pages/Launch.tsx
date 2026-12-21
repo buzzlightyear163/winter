@@ -128,7 +128,8 @@ export default function Launch() {
     setErr(null);
     try {
       const programId = config?.vaultProgram || PQ.vaultProgram;
-      if (!programId) throw new Error(`${BRAND.name}'s vault program is not live yet. Try again shortly.`);
+      const prog = await getJSON<{ deployed: boolean }>("/api/pq?op=program").catch(() => ({ deployed: false }));
+      if (!programId || !prog.deployed) throw new Error(`${BRAND.name}'s vault program is not live yet. Try again shortly.`);
       setStage("upload");
       const up = await postJSON<{ uri: string }>("/api/upload", { name: name.trim(), symbol: sym, description, website, twitter, telegram, image });
       setStage("keys");

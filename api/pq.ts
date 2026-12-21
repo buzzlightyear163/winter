@@ -127,6 +127,8 @@ export default handle(async (req, res) => {
 
   if (op === "open") {
     const program = needProgram();
+    const acc = await connection().getAccountInfo(program);
+    if (!acc?.executable) throw new HttpError(503, "WINTER's vault program is not live yet.");
     const owner = pk(b.owner, "owner");
     const mint = pk(b.mint, "mint");
     const firstKey = fromHex(String(b.firstKey || ""));
