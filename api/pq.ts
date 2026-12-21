@@ -38,7 +38,11 @@ import {
   vaultProgram,
 } from "./_lib/pq";
 import { readJson } from "./_lib/store";
-import { MEMO_PREFIX, W, fromHex, toHex, withdrawDigest, wotsVerify, type Receipt } from "../shared/pq";
+import type { Receipt } from "../shared/pq";
+import { MEMO_PREFIX, W, fromHex, toHex } from "../shared/bytes";
+import { PQV } from "./_lib/pq";
+
+const { withdrawDigest, wotsVerify } = PQV;
 import { memoIx, openVaultIx, withdrawIx } from "../shared/vaultIx";
 
 const PRIORITY = Number(process.env.PRIORITY_MICROLAMPORTS || 30_000);

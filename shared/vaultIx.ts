@@ -1,6 +1,6 @@
 // Instructions for WINTER's vault program (programs/winter-vault) and the receipt memo. Used by the site and the API.
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
-import { concat, u64le, VAULT_SEED, W } from "./pq";
+import { concat, u64le, VAULT_SEED, W } from "./bytes";
 import { PQ } from "./brand";
 
 export const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb1qG2Z5zXt2kgT1j9rB9Dk5n8pKu");

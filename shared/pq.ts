@@ -17,35 +17,9 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { ml_dsa44 } from "@noble/post-quantum/ml-dsa.js";
 
-const te = new TextEncoder();
-export const utf8 = (s: string) => te.encode(s);
-
-export function concat(...parts: Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let o = 0;
-  for (const p of parts) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
-}
-const u32le = (n: number) => {
-  const b = new Uint8Array(4);
-  new DataView(b.buffer).setUint32(0, n >>> 0, true);
-  return b;
-};
-const u32be = (n: number) => {
-  const b = new Uint8Array(4);
-  new DataView(b.buffer).setUint32(0, n >>> 0, false);
-  return b;
-};
-export const u64le = (n: bigint) => {
-  const b = new Uint8Array(8);
-  new DataView(b.buffer).setBigUint64(0, n, true);
-  return b;
-};
-export const toHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-export const fromHex = (h: string) => Uint8Array.from((h.replace(/^0x/, "").match(/../g) ?? []).map((x) => parseInt(x, 16)));
+import { concat, fromHex, memoFor, MEMO_PREFIX, MLDSA, parseVault, toHex, u32be, u32le, u64le, utf8, VAULT_LEN, VAULT_SEED, W } from "./bytes";
+export { concat, fromHex, memoFor, MEMO_PREFIX, MLDSA, parseVault, toHex, u32le, u64le, utf8, VAULT_LEN, VAULT_SEED, W };
+export type { VaultState } from "./bytes";
 const eq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // ───────────────────────── 1. key derivation ─────────────────────────
@@ -71,7 +45,6 @@ export const vaultSeed = (walletSig: Uint8Array, mint: Uint8Array, index: number
 // ───────────────────────── 2. ML-DSA-44 receipts ─────────────────────────
 
 export const RECEIPT_CONTEXT = utf8("winter/receipt/v1");
-export const MLDSA = { publicKey: 1312, signature: 2420 };
 
 export type Receipt = {
   v: 1;
@@ -117,22 +90,9 @@ export function verifyReceipt(r: Receipt, signature: Uint8Array, publicKey: Uint
 export function receiptHash(r: Receipt, publicKey: Uint8Array, signature: Uint8Array): Uint8Array {
   return sha256(concat(receiptBytes(r), publicKey, signature));
 }
-export const MEMO_PREFIX = "winter1:";
-export const memoFor = (hash: Uint8Array) => `${MEMO_PREFIX}${toHex(hash)}`;
 
 // ───────────────────────── 4. Winternitz (solana-winternitz 0.3.0) ─────────────────────────
 
-export const W = {
-  chains: 36,
-  positions: 16,
-  targetSum: 297,
-  saltLen: 21,
-  elementLen: 23,
-  parameterLen: 18,
-  maxTrials: 4096,
-  publicKeyLen: 41, // leaf ‖ P
-  signatureLen: 849, // salt ‖ 36 chain elements
-} as const;
 const ELEMENTS_LEN = W.chains * W.elementLen; // 828
 const ROLE_CHAIN = 0,
   ROLE_TREE = 1,
@@ -223,24 +183,9 @@ export function wotsVerify(publicKey: Uint8Array, message: Uint8Array, signature
 // ───────────────────────── the vault program's messages ─────────────────────────
 // Must match programs/winter-vault/src/lib.rs exactly.
 
-export const VAULT_SEED = utf8("winter-vault");
-export const VAULT_LEN = 111; // version, bump, key index, mint, creator, key
 export const VAULT_IX = { open: 0, withdraw: 1 } as const;
 
 // What a withdrawal signs: the program, the vault, the key number, where the SOL goes, how much, and the next key.
 export function withdrawDigest(o: { program: Uint8Array; vault: Uint8Array; keyIndex: number; recipient: Uint8Array; lamports: bigint; nextKey: Uint8Array }) {
   return keccak_256(concat(utf8("winter-vault/withdraw/v1"), o.program, o.vault, u32le(o.keyIndex), o.recipient, u64le(o.lamports), o.nextKey));
-}
-
-export type VaultState = { version: number; bump: number; keyIndex: number; mint: Uint8Array; creator: Uint8Array; key: Uint8Array };
-export function parseVault(data: Uint8Array): VaultState | null {
-  if (data.length !== VAULT_LEN || data[0] !== 1) return null;
-  return {
-    version: data[0],
-    bump: data[1],
-    keyIndex: new DataView(data.buffer, data.byteOffset).getUint32(2, true),
-    mint: data.slice(6, 38),
-    creator: data.slice(38, 70),
-    key: data.slice(70, 111),
-  };
 }

@@ -2,8 +2,15 @@
 import { PublicKey } from "@solana/web3.js";
 import { LAUNCHPAD_PROGRAM, getPdaCreatorVault } from "@raydium-io/raydium-sdk-v2";
 import { NATIVE_MINT } from "@solana/spl-token";
-import { sha256 } from "@noble/hashes/sha2.js";
-import { type Receipt, MLDSA, VAULT_LEN, fromHex, memoFor, parseVault, receiptHash, toHex, verifyReceipt } from "../../shared/pq";
+import { createHash } from "crypto";
+import type * as PqModule from "../../shared/pq";
+import type { Receipt } from "../../shared/pq";
+import { MLDSA, VAULT_LEN, fromHex, memoFor, parseVault, toHex } from "../../shared/bytes";
+
+// shared/pq.ts bundled to CommonJS (scripts/build_pq_vendor.mjs): its crypto libraries are ESM-only.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+export const PQV: typeof PqModule = require("./pq-vendor.cjs");
+const { receiptHash, verifyReceipt } = PQV;
 import { vaultPda, vaultProgramId } from "../../shared/vaultIx";
 import { connection } from "./solana";
 import { listJson, putJson, readJson, cached } from "./store";
@@ -35,7 +42,7 @@ export function vaultProgram(): PublicKey | null {
   return vaultProgramId(process.env.VAULT_PROGRAM);
 }
 
-export const fingerprintOf = (pkHex: string) => toHex(sha256(fromHex(pkHex)));
+export const fingerprintOf = (pkHex: string) => createHash("sha256").update(fromHex(pkHex)).digest("hex");
 
 let rentCache: number | null = null;
 export async function vaultRent() {
