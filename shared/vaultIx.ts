@@ -3,7 +3,7 @@ import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.j
 import { concat, u64le, VAULT_SEED, W } from "./bytes";
 import { PQ } from "./brand";
 
-export const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb1qG2Z5zXt2kgT1j9rB9Dk5n8pKu");
+export const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 
 export function vaultProgramId(override?: string | null): PublicKey | null {
   const id = (override || PQ.vaultProgram || "").trim();
