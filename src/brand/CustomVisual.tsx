@@ -36,7 +36,7 @@ export default function CustomVisual({ className = "" }: { className?: string })
             FIG. 01 <i className="dim">·</i> Frost mark
           </span>
           <span className={`qsafe${pq?.qsafe === false ? " off" : ""}`}>
-            <i /> Q-safe
+            <i /> {c ? "Q-safe" : "Live"}
           </span>
         </div>
         <div className="sp-stage">
@@ -55,7 +55,7 @@ export default function CustomVisual({ className = "" }: { className?: string })
               <b>${BRAND.ticker}</b>
             </span>
           )}
-          <span className="mono dim sp-hash">sha256 {short(seed, 6)}</span>
+          <span className="mono dim sp-hash">{pq ? `sha256 ${short(seed, 6)}` : c ? "receipt pending" : "the first crystal grows at launch"}</span>
         </div>
         <dl className="sp-rows">
           <div>
@@ -64,7 +64,7 @@ export default function CustomVisual({ className = "" }: { className?: string })
               <span className="pqchip mono">ML-DSA-44</span>
               <span className="pqchip mono ghost">FIPS 204</span>
             </dd>
-            <dd className="sp-v ok mono">✓ verified</dd>
+            <dd className={`sp-v mono${pq?.verified ? " ok" : " dim"}`}>{pq?.verified ? "✓ verified" : c ? "checking" : "signed at launch"}</dd>
           </div>
           <div>
             <dt className="mono">Vault</dt>
@@ -72,7 +72,7 @@ export default function CustomVisual({ className = "" }: { className?: string })
               <span className="pqchip mono">Winternitz</span>
               <span className="pqchip mono ghost">Keccak-256</span>
             </dd>
-            <dd className="sp-v mono">{pq ? sol(pq.vaultSol, 3) : "–"}</dd>
+            <dd className="sp-v mono">{pq ? sol(pq.vaultSol, 3) : c ? "–" : "opens at launch"}</dd>
           </div>
           <div>
             <dt className="mono">Key</dt>
