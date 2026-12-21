@@ -22,7 +22,7 @@
 
 use pinocchio::{
     cpi::{Seed, Signer},
-    entrypoint,
+    default_allocator, nostd_panic_handler, program_entrypoint,
     error::ProgramError,
     sysvars::{rent::Rent, Sysvar},
     AccountView, Address, ProgramResult,
@@ -30,7 +30,9 @@ use pinocchio::{
 use pinocchio_system::instructions::{Allocate, Assign, CreateAccount, Transfer};
 use solana_winternitz::{Signature, VerifyingKey, PUBLIC_KEY_LEN, SIGNATURE_LEN};
 
-entrypoint!(process_instruction);
+program_entrypoint!(process_instruction);
+default_allocator!();
+nostd_panic_handler!();
 
 pub const VAULT_SEED: &[u8] = b"winter-vault";
 pub const VAULT_LEN: usize = 1 + 1 + 4 + 32 + 32 + PUBLIC_KEY_LEN;
