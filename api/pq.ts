@@ -133,6 +133,9 @@ export default handle(async (req, res) => {
     const memo = String(b.memo || "");
     if (firstKey.length !== W.publicKeyLen) throw new HttpError(400, "The vault key must be 41 bytes.");
     if (!new RegExp(`^${MEMO_PREFIX}[0-9a-f]{64}$`).test(memo)) throw new HttpError(400, "Bad receipt memo.");
+    // Already open (a retry after the launch): write the memo with a 0-SOL touch of the vault, so it shows in the vault's history.
+    const v = await vaultInfo(mint.toBase58(), owner.toBase58()).catch(() => null);
+    if (v?.exists) return build(owner, [SystemProgram.transfer({ fromPubkey: owner, toPubkey: new PublicKey(v.vault), lamports: 0 }), memoIx(owner, memo)], 30_000);
     return build(owner, [openVaultIx(program, owner, mint, firstKey), memoIx(owner, memo)], 60_000);
   }
 

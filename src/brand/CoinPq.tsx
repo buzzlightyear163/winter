@@ -10,6 +10,7 @@ import { pqLib, usePqKeys, useSendTxs } from "../lib/pq";
 import { postJSON, type Coin } from "../lib/api";
 import { short, sol } from "../lib/format";
 import { PQ } from "../../shared/brand";
+import { OUR_CURVE } from "../../shared/curve";
 
 type Bundle = {
   receipt: { mint: string; creator: string; feeRecipient: string; signedAt: string; supply: string; platform: string; vaultProgram: string };
@@ -38,7 +39,7 @@ export function CoinPq({ coin }: { coin: Coin }) {
   const b = rc.data;
   const v = vq.data?.vault;
   const isCreator = !!publicKey && publicKey.toBase58() === coin.creator;
-  const [busy, setBusy] = useState<null | "sweep" | "withdraw">(null);
+  const [busy, setBusy] = useState<null | "sweep" | "withdraw" | "finish">(null);
   const [amount, setAmount] = useState("");
   const [to, setTo] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -46,6 +47,44 @@ export function CoinPq({ coin }: { coin: Coin }) {
   const noReceipt = rc.error?.includes("No WINTER receipt");
   const qsafe = !!b?.verified && !!v?.exists;
   const seed = b?.hash || coin.mint;
+
+  // If the launch's second transaction never landed: sign a receipt now and open the vault (or write the memo).
+  async function finish() {
+    if (!publicKey || !v) return;
+    setErr(null);
+    setBusy("finish");
+    try {
+      const lib = await pqLib();
+      const { PublicKey } = await import("@solana/web3.js");
+      const keys = await derive();
+      const mint = new PublicKey(coin.mint);
+      const receipt: import("../../shared/pq").Receipt = {
+        v: 1,
+        kind: "winter-launch",
+        mint: coin.mint,
+        name: coin.name,
+        symbol: coin.symbol,
+        supply: OUR_CURVE.raw.supply,
+        decimals: 6,
+        creator: coin.creator,
+        feeRecipient: v.vault,
+        platform: coin.platformId,
+        vaultProgram: v.program,
+        signedAt: new Date().toISOString(),
+      };
+      const signature = lib.signReceipt(receipt, keys.mldsa.secretKey);
+      const hash = lib.receiptHash(receipt, keys.mldsa.publicKey, signature);
+      const firstKey = new lib.WotsKey(lib.vaultSeed(keys.walletSig, mint.toBytes(), 0)).publicKey();
+      const r = await postJSON<{ tx: string }>("/api/pq", { op: "open", owner: publicKey.toBase58(), mint: coin.mint, firstKey: lib.toHex(firstKey), memo: lib.memoFor(hash) });
+      await sendTxs([r.tx]);
+      await postJSON("/api/pq", { op: "receipt", receipt, publicKey: lib.toHex(keys.mldsa.publicKey), signature: lib.toHex(signature) });
+      toast("Signed and vaulted.");
+    } catch (e: any) {
+      setErr(String(e?.message || e));
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function sweep() {
     if (!publicKey) return openWallet();
@@ -126,7 +165,15 @@ export function CoinPq({ coin }: { coin: Coin }) {
       <div className="cpq-col">
         <h3 className="fig">Receipt</h3>
         {noReceipt ? (
-          <p className="muted">This coin has no WINTER receipt. Coins launched on WINTER sign one at launch.</p>
+          <>
+            <p className="muted">This coin has no WINTER receipt. Coins launched on WINTER sign one at launch.</p>
+            {isCreator && v && (
+              <button className="btn-primary small" disabled={!!busy} onClick={finish}>
+                {busy === "finish" ? "Approve in your wallet…" : "Sign the receipt now"}
+              </button>
+            )}
+            {err && busy === null && !v?.exists && <p className="err">{err}</p>}
+          </>
         ) : !b ? (
           <p className="muted">Reading the receipt…</p>
         ) : (
