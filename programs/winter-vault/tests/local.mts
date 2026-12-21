@@ -83,7 +83,7 @@ async function main() {
   const k0 = key(mint.toBytes(), 0);
 
   // A stranger pre-funds the vault address: open still works.
-  await sendAndConfirmTransaction(conn, new Transaction().add(SystemProgram.transfer({ fromPubkey: relayer.publicKey, toPubkey: vault, lamports: 1_000 })), [relayer]);
+  await sendAndConfirmTransaction(conn, new Transaction().add(SystemProgram.transfer({ fromPubkey: relayer.publicKey, toPubkey: vault, lamports: 1_000_000 })), [relayer]);
   let r = await send(creator, [openIx(creator.publicKey, vault, bump, mint.toBytes() as any, k0.publicKey())]);
   ok(r.ok, `open (pre-funded address) cu=${r.cu} ${r.err ?? ""}`);
   r = await send(creator, [openIx(creator.publicKey, vault, bump, mint.toBytes() as any, k0.publicKey())]);
