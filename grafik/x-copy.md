@@ -1,6 +1,7 @@
 # WINTER – X-kit
 
 Namn: WINTER ($WINTER) – Every launch, quantum-safe.
+Pfp: grafik/pfp.png (helblå kristall på vit bakgrund) · Banner: grafik/banner.png
 Handle: @launchwinter · Visningsnamn: WINTER · Domän: launchwinter.xyz
 
 Kärnmening: $WINTER is a Raydium LaunchLab launchpad where every launch gets an ML-DSA-44 signed receipt and every coin's creator fees sit in a Winternitz vault.
