@@ -10,7 +10,7 @@ export const BRAND = {
     "A post-quantum launchpad on Raydium LaunchLab. Every launch receipt is signed with ML-DSA-44 and grows its own frost crystal, and every coin's creator fees collect in a hash-based Winternitz vault.",
   domain: "launchwinter.xyz", // without https://. SITE_URL in Vercel overrides it
   x: "Launchwinter", // X handle without @. X_URL in Vercel overrides the link
-  ca: "B344rcsttsoEP1gVLD8TcCYKw7b6vocJPBXDfbdbLHXM", // the project's own coin. TOKEN_CA in Vercel overrides it. Shown only once it exists on chain
+  ca: "9gddSaLV4v5kmLqUynVncBAuWQKXarbiUhs7USX1sdP2", // the project's own coin. TOKEN_CA in Vercel overrides it. Shown only once it exists on chain
 };
 
 // The first coin launched through this platform, kept on the site as proof the launch flow works.

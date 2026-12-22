@@ -43,14 +43,14 @@ Every launch, quantum-safe.
 
 ## Svar 1 – CA
 ```text
-CA: B344rcsttsoEP1gVLD8TcCYKw7b6vocJPBXDfbdbLHXM
+CA: 9gddSaLV4v5kmLqUynVncBAuWQKXarbiUhs7USX1sdP2
 
 The only $WINTER CA. Check it on launchwinter.xyz
 ```
 
 ## Efter launch 1 – första timmarna
 ```text
-CA: B344rcsttsoEP1gVLD8TcCYKw7b6vocJPBXDfbdbLHXM
+CA: 9gddSaLV4v5kmLqUynVncBAuWQKXarbiUhs7USX1sdP2
 
 WINTER: launch a coin on Raydium LaunchLab with an ML-DSA-44 signed receipt, its own frost crystal and a Winternitz vault for the creator fees.
 
