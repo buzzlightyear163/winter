@@ -2,7 +2,7 @@
 
 Namn: WINTER ($WINTER) – Every launch, quantum-safe.
 Pfp: grafik/pfp.png (helblå kristall på vit bakgrund) · Banner: grafik/banner.png
-Handle: @launchwinter · Visningsnamn: WINTER · Domän: launchwinter.xyz
+Handle: @Launchwinter · Visningsnamn: WINTER · Domän: launchwinter.xyz
 
 Kärnmening: $WINTER is a Raydium LaunchLab launchpad where every launch gets an ML-DSA-44 signed receipt and every coin's creator fees sit in a Winternitz vault.
 
@@ -43,14 +43,14 @@ Every launch, quantum-safe.
 
 ## Svar 1 – CA
 ```text
-CA: [CA]
+CA: B344rcsttsoEP1gVLD8TcCYKw7b6vocJPBXDfbdbLHXM
 
 The only $WINTER CA. Check it on launchwinter.xyz
 ```
 
 ## Efter launch 1 – första timmarna
 ```text
-CA: [CA]
+CA: B344rcsttsoEP1gVLD8TcCYKw7b6vocJPBXDfbdbLHXM
 
 WINTER: launch a coin on Raydium LaunchLab with an ML-DSA-44 signed receipt, its own frost crystal and a Winternitz vault for the creator fees.
 
