@@ -21,7 +21,7 @@ export const PROOF_LAUNCH = "";
 export const ECON = {
   platformFee: 0.005, // to the treasury (the platform wallet). 0 to 0.05
   creatorFee: 0.005, // to the coin's creator, every trade. 0 to 0.05. On WINTER it is swept into the coin's Winternitz vault
-  lp: { burn: 0.9, platform: 0, creator: 0.1 }, // who gets the LP after graduation. Shares, sum 1. Burned LP is the safest story
+  lp: { burn: 1, platform: 0, creator: 0 }, // who gets the LP after graduation. Shares, sum 1. LaunchLab now refuses a creator share (creator_scale must be 0)
 };
 
 // The curve every coin launches on.

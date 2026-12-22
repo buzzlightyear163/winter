@@ -75,7 +75,7 @@ export default function Setup() {
       await refresh();
     } catch (e: any) {
       const t = String(e?.message || e);
-      setMsg({ tone: "err", text: /reject|denied|cancel/i.test(t) ? "Du avbröt i Phantom. Tryck på knappen igen när du är redo." : t });
+      setMsg({ tone: "err", text: /user rejected|rejected the request|user cancel|declined/i.test(t) ? "Phantom stoppade godkännandet. Tryck på knappen igen när du är redo." : t });
     } finally {
       setBusy(null);
     }

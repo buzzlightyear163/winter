@@ -156,6 +156,15 @@ export async function buildSetupTx(admin: PublicKey, step: string, b: Record<str
   const tx = new VersionedTransaction(new TransactionMessage({ payerKey: admin, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message());
   const size = tx.serialize().length;
   if (size > 1232) throw new Error(`Setup transaction is too large (${size} bytes).`);
+  // Simulate before handing it to the wallet, so an on-chain refusal shows as a clear message instead of a wallet error.
+  const sim = await connection()
+    .simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" })
+    .catch(() => null);
+  if (sim?.value.err) {
+    const logs = sim.value.logs || [];
+    const why = logs.find((l) => /Error Message:/.test(l))?.replace(/.*Error Message:\s*/, "") || logs.slice(-1)[0] || JSON.stringify(sim.value.err);
+    throw new HttpError(400, `LaunchLab would refuse this setup: ${why}`);
+  }
   return { tx, lastValidBlockHeight, platformId: st.platformId, bytes: size, status: st };
 }
 
