@@ -90,3 +90,37 @@ Nothing to trust. Everything to check.
 
 Next on WINTER: the Q-day board, every SOL held quantum-safe across the pad.
 ```
+
+
+## Pre-launch (ingen länk, ingen domän, ingen CA – fyll i [tid], t.ex. "Today, 20:00 CET")
+
+### Pre 1 – 2–3 timmar före launch · bild: grafik/pre-1-reveal.png
+```text
+Your wallet is one Ed25519 key, and your address is the public half of it. That's exactly where a big enough quantum computer starts.
+
+We built a launchpad that doesn't wait for that day.
+
+WINTER. Every launch, quantum-safe.
+
+[tid].
+```
+
+### Pre 2 – ca 1 timme före · bild: grafik/pre-2-crystal.png
+```text
+Every coin launched on WINTER gets a receipt: CA, supply, creator and fee recipient, signed with ML-DSA-44 and written on Solana in the launch.
+
+The receipt's hash grows a frost crystal. Same receipt, same crystal. Change one byte and a different one grows.
+
+No badge to trust. A signature to check.
+```
+
+### Pre 3 – 15–30 min före · bild: grafik/pre-3-vault.png
+```text
+Signing the coin is half the job.
+
+On WINTER, every coin's creator fees sit in their own Winternitz vault, locked by a one-time hash key. Every withdrawal retires the key and moves the rest to a fresh one.
+
+Identity and money, both quantum-safe.
+
+[tid].
+```
