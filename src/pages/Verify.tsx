@@ -18,7 +18,7 @@ type Bundle = {
 };
 type Check = { id: string; label: string; std?: string; state: "wait" | "run" | "ok" | "bad"; detail?: string };
 
-const DEFAULT_RPC = "https://api.mainnet-beta.solana.com";
+const DEFAULT_RPC = "https://solana-rpc.publicnode.com"; // a public RPC that answers browsers (api.mainnet-beta refuses them)
 const BASE: Check[] = [
   { id: "fetch", label: "Receipt found", state: "wait" },
   { id: "sig", label: "Creator's post-quantum signature", std: `${PQ.receiptScheme} · ${PQ.receiptStandard}`, state: "wait" },
