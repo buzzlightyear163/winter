@@ -130,7 +130,7 @@ export default handle(async (req) => {
         bytes: out.tx.serialize().length,
         err: sim.value.err,
         units: sim.value.unitsConsumed,
-        logs: (sim.value.logs || []).filter((l) => /Instruction:|error|Error|failed|success/i.test(l)).slice(-14),
+        logs: req.query.full ? sim.value.logs || [] : (sim.value.logs || []).filter((l) => /Instruction:|error|Error|failed|success/i.test(l)).slice(-14),
       });
     } catch (e: any) {
       results.push({ label: k.label, buildError: String(e?.message || e) });
